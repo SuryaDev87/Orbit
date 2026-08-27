@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Orbit - Your AI Assistant</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0a0a0f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-ring"></div>
+                    <span class="logo-text">ORBIT</span>
+                </div>
+                <div class="status" id="status">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Ready</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Chat Area -->
+        <main class="chat-area" id="chatArea">
+            <div class="welcome" id="welcome">
+                <div class="welcome-icon">◎</div>
+                <h1>Hey, I'm Orbit</h1>
+                <p>Your personal AI assistant. Ask me anything.</p>
+                <div class="suggestions">
+                    <button class="suggestion" onclick="sendSuggestion('What should I work on today?')">
+                        What should I work on today?
+                    </button>
+                    <button class="suggestion" onclick="sendSuggestion('Remember that I prefer dark mode')">
+                        Remember my preferences
+                    </button>
+                    <button class="suggestion" onclick="sendSuggestion('Search the web for news today')">
+                        Search the web
+                    </button>
+                    <button class="suggestion" onclick="sendSuggestion('Create a task to buy groceries')">
+                        Create a task
+                    </button>
+                </div>
+            </div>
+            <div class="messages" id="messages"></div>
+        </main>
+
+        <!-- Input Area -->
+        <footer class="input-area">
+            <div class="input-container">
+                <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        <line x1="12" y1="19" x2="12" y2="23"/>
+                        <line x1="8" y1="23" x2="16" y2="23"/>
+                    </svg>
+                </button>
+                <input 
+                    type="text" 
+                    id="messageInput" 
+                    placeholder="Ask me anything..." 
+                    autocomplete="off"
+                    autofocus
+                >
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="22" y1="2" x2="11" y2="13"/>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="input-hint">
+                Press Enter to send • Ctrl+M for voice
+            </div>
+        </footer>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>
