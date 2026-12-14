@@ -1,158 +1,152 @@
-# ORBIT — Your Personal AI Assistant
+# Orbit
 
-> Like Jarvis, but for your real life.
+**A personal AI operating layer built around memory, tools, and user-controlled actions.**
 
-Orbit is a personal AI that lives on your computer. It remembers things, manages your tasks, searches the web, controls your apps, and helps you get things done — all through conversation.
+Orbit is a modular, TypeScript-based assistant that connects language models to local knowledge and practical tools. Its core combines a model router, persistent Markdown/Obsidian memory, a tool registry, an event system, and permission checks.
 
-**Works on your PC and phone. No API keys required.**
+The project is built around a simple idea: an assistant should be useful because it can work with your environment—not just generate text—and consequential actions should remain under your control.
 
----
+## What is implemented
 
-## Quick Start (30 seconds)
+The repository contains a command-line assistant and a modular tool architecture.
 
-**1. Open Terminal/Command Prompt**
+- **Model routing:** provider abstractions for OpenAI and Gemini, with Ollama integration for local models.
+- **Persistent memory:** read, search, create, and update Markdown notes in an Obsidian vault.
+- **Tool routing:** register, discover, and execute tools through a common interface.
+- **Permissions:** LOW, MEDIUM, and HIGH action levels, with confirmation and audit-oriented handling.
+- **Tasks:** create, complete, list, search, and inspect task statistics.
+- **Developer workflows:** filesystem, terminal, Git, and VS Code-related tools.
+- **Productivity tools:** browser, web search, office document creation, notifications, voice abstractions, and more.
+- **Extensibility:** plugin infrastructure and a self-extension workflow.
 
-**2. Run these two commands:**
+The repository's progress document tracks implementation by phase. Some integrations are abstractions or stubs; consult the source and progress notes before assuming a device-specific capability is ready to use.
+
+## Architecture
+
+```text
+                    User
+                     |
+                     v
+                 Orbit CLI
+                     |
+                     v
+                Orbit Core
+           /         |          \
+          v          v           v
+     Model Router  Memory     Tool Router
+          |       (Markdown)      |
+     +----+----+                  v
+     |         |              Permission Check
+     v         v                  |
+  Cloud      Ollama               v
+ Providers   (local)          Tool Execution
+                                /   |    \
+                               v    v     v
+                           Files  Git   Productivity
+                                  and   integrations
+                                  Dev
+```
+
+### Core modules
+
+| Module | Responsibility |
+|---|---|
+| `src/core/orbit.ts` | Main orchestration and chat flow |
+| `src/core/tool-router.ts` | Tool registration, discovery, and execution |
+| `src/core/permissions.ts` | Permission levels and action checks |
+| `src/core/event-system.ts` | Event-based component communication |
+| `src/models/` | Provider abstraction and model selection |
+| `src/memory/obsidian.ts` | Obsidian vault and Markdown memory operations |
+| `src/tools/` | Modular tool implementations |
+| `src/plugins/` | Plugin lifecycle and extension support |
+| `src/cli/orbit-cli.ts` | Command-line interface |
+
+See [docs/architecture.md](docs/architecture.md) for the architecture and [docs/PROGRESS.md](docs/PROGRESS.md) for the development history.
+
+## Technology
+
+- TypeScript and Node.js
+- OpenAI and Google Gemini provider integrations
+- Ollama for local model access
+- Obsidian-compatible Markdown storage
+- Commander and Inquirer for CLI interaction
+
+## Getting started
+
+### Requirements
+
+- Node.js 20+
+- npm
+- An API key for a configured cloud provider, or a working local Ollama installation and model
+
+### Install
 
 ```bash
-cd orbit
+git clone https://github.com/SuryaDev87/Orbit.git
+cd Orbit
 npm install
 ```
 
-**3. Start Orbit:**
+### Configure
+
+Create a `.env` file in the repository root and add the credentials for the provider you intend to use. For example:
+
+```env
+OPENAI_API_KEY=your_openai_api_key
+GEMINI_API_KEY=your_gemini_api_key
+```
+
+Only configure the provider you plan to use. Never commit real credentials.
+
+For local inference, install and start Ollama separately, then pull a model:
 
 ```bash
+ollama pull llama3.2
+```
+
+### Build and run
+
+```bash
+npm run build
 npm start
 ```
 
-**That's it.** Orbit is now running with built-in AI.
-
----
-
-## Use From Your Phone
-
-Orbit has a web interface that works on any device:
+For development:
 
 ```bash
-npm run web
+npm run dev
 ```
 
-Then open your phone browser and go to:
-```
-http://<your-computer-ip>:3000
-```
+To inspect available CLI commands:
 
-(Orbit will show you the exact URL when it starts)
-
----
-
-## What Can You Say?
-
-Once Orbit is running, just talk to it:
-
-```
-You: Hey Orbit, what should I work on today?
-Orbit: You have 3 pending tasks. Your highest priority is "Fix login bug".
-
-You: Remember that I prefer dark mode
-Orbit: Got it. I'll remember that.
-
-You: Create a task to call the dentist tomorrow
-Orbit: Done. Task created: "Call dentist" - due tomorrow.
-
-You: Search the web for weather
-Orbit: Here's the current weather...
-
-You: Open VS Code
-Orbit: Opening VS Code...
-
-You: What files are in my project folder?
-Orbit: I see 12 files including index.ts, package.json...
-```
-
----
-
-## Everything It Can Do
-
-| Category | Say This |
-|----------|----------|
-| **Memory** | "Remember that..." / "What do you know about..." |
-| **Tasks** | "Create a task..." / "What are my tasks?" |
-| **Web** | "Search for..." / "What's the news today?" |
-| **Files** | "Read this file..." / "What's in this folder?" |
-| **Git** | "What's the status?" / "Commit these changes" |
-| **Apps** | "Open VS Code" / "Open Chrome" |
-| **Office** | "Create a Word doc..." / "Make a spreadsheet" |
-| **Maps** | "Find restaurants nearby" / "Get directions" |
-| **YouTube** | "Search YouTube for..." |
-| **Voice** | Press Ctrl+M to talk instead of type |
-
----
-
-## No API Keys Needed
-
-Orbit works out of the box with built-in AI. 
-
-**Optional:** If you want to use OpenAI or Gemini instead:
 ```bash
-# Only if you want cloud AI (not required)
-set OPENAI_API_KEY=sk-your-key-here    # Windows
-export OPENAI_API_KEY=sk-your-key-here # Mac/Linux
+orbit --help
 ```
 
----
+The package currently exposes a CLI entry point. A separate `npm run web` script is not defined in `package.json`; the web server code should be treated as an in-progress interface rather than a supported quick-start path.
 
-## Memory (No Obsidian Required)
+## Safety model
 
-Orbit saves everything in `./orbit-memory/` as simple text files you can read and edit:
+Orbit can interact with files, terminals, Git, and other parts of a user's environment. Those capabilities need careful permission boundaries.
 
-```
-orbit-memory/
-├── Memory/        # What you've told Orbit
-├── Tasks/         # Your to-do list
-├── Conversations/ # Chat history
-└── Knowledge/     # Things you've saved
-```
+- Review requested actions before allowing filesystem writes or command execution.
+- Keep API keys in local environment files and out of source control.
+- Use least-privilege permissions for tools and integrations.
+- Treat external web pages, files, and model output as untrusted input.
+- Do not enable destructive or externally visible actions without explicit confirmation.
 
-You don't need Obsidian installed. It just uses folders and files.
+## Current boundaries
 
----
+Orbit is an actively evolving project. The repository includes a broad set of tool modules, but availability can depend on operating system, installed applications, provider credentials, and external services. Android, cross-device, and some integration modules should not be assumed to be fully operational simply because an abstraction or tool stub exists.
 
-## Commands
+Automated tests are not yet implemented in the current package scripts.
 
-| Command | What It Does |
-|---------|--------------|
-| `npm start` | Start Orbit in terminal |
-| `npm run web` | Start web interface (phone-friendly) |
-| `orbit status` | Check system health |
-| `orbit tools` | See all available tools |
-| `orbit tasks --list` | See your tasks |
-| `orbit memory --list` | See your memories |
+## Project notes
+
+- [Architecture](docs/architecture.md)
+- [Development progress](docs/PROGRESS.md)
+- [Setup notes](SETUP.md)
 
 ---
 
-## Keyboard Shortcuts
-
-| Shortcut | Action |
-|----------|--------|
-| `Enter` | Send message |
-| `Ctrl+M` | Toggle voice input |
-| `Ctrl+C` | Exit Orbit |
-
----
-
-## Troubleshooting
-
-**"Command not found"**
-- Make sure you're in the `orbit` folder
-
-**"Module not found"**
-- Run `npm install` again
-
-**Can't access from phone?**
-- Make sure both devices are on the same WiFi
-- Check your computer's IP address
-
----
-
-**Built with ❤️ as your personal Jarvis**
+Built as an experiment in a more capable, local-first personal computing assistant.
